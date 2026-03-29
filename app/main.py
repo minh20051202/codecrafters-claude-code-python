@@ -74,6 +74,7 @@ def main():
                         "content": content
                     })
         if not chat.choices[0].message.tool_calls:
+            print(chat.choices[0].message.content)
             break
 
 
