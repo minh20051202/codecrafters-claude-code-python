@@ -125,7 +125,7 @@ def main():
                     })
             if tc.function.name == "Bash":
                 cmd = args["command"]
-                result = subprocess.run([cmd], capture_output=True, text=True)
+                result = subprocess.run(cmd.split(), capture_output=True, text=True)
                 if result.returncode == 0:
                     output = result.stdout.strip()
                     messages.append({
