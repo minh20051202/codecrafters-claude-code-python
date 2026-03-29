@@ -45,22 +45,20 @@ def main():
         raise RuntimeError("no choices in response")
     else:
         message = chat.choices[0].message
-        if message is not None and len(message) > 0:
-            tool_call = message.tool_calls[0]
-            if tool_call:
-                function = tool_call.function
-                function_name = function.name
-                function_args = function.arguments
-                parsed = json.loads(function_args)
-                with open(parsed["file_path"], "r") as file:
-                    content = file.read()
-                    print(content)
+        if message is not None:
+            tool_calls = message.tool_calls
+            if tool_calls and len(tool_calls) > 0:
+                tool_call = tool_calls[0]
+                if tool_call:
+                    function = tool_call.function
+                    function_name = function.name
+                    function_args = function.arguments
+                    parsed = json.loads(function_args)
+                    with open(parsed["file_path"], "r") as file:
+                        content = file.read()
+                        print(content)
         else:
             print(message.content)
-
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
-
 
 if __name__ == "__main__":
     main()
