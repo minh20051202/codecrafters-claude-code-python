@@ -54,6 +54,8 @@ def main():
             with open(parsed["file_path"], "r") as file:
                 content = file.read()
                 print(content)
+        else:
+            print(message.content)
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
