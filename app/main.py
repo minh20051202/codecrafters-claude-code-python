@@ -102,7 +102,7 @@ def main():
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tc.id,
-                        "content": message.content
+                        "content": args["content"]
                     })
         
         if not chat.choices[0].message.tool_calls:
