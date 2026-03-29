@@ -45,7 +45,7 @@ def main():
         raise RuntimeError("no choices in response")
     else:
         message = chat.choices[0].message
-        if message is not None:
+        if message is not None and len(message) > 0:
             tool_call = message.tool_calls[0]
             if tool_call:
                 function = tool_call.function
