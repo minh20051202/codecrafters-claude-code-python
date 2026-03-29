@@ -2,8 +2,15 @@ import argparse
 import os
 import sys
 import json
+from typing import List
 
 from openai import OpenAI
+from openai.types.chat import (
+    ChatCompletionMessageParam,
+    ChatCompletionToolUnionParam,
+    ChatCompletionUserMessageParam,
+    ChatCompletionFunctionToolParam,
+)
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
@@ -19,46 +26,55 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[{
-                "type": "function",
-                "function": {
-                     "name": "Read",
-                     "description": "Read and return the contents of a file",
-                     "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "file_path": {
-                                "type": "string",
-                                "description": "The path to the file to read"
-                            }
-                         },
-                        "required": ["file_path"]
-                    }
-                }
-        }]
-    )
+    user_message: ChatCompletionUserMessageParam = {"role": "user", "content": args.p}
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-    else:
-        message = chat.choices[0].message
-        if message is not None:
-            tool_calls = message.tool_calls
-            if tool_calls and len(tool_calls) > 0:
-                tool_call = tool_calls[0]
-                if tool_call:
-                    function = tool_call.function
-                    function_name = function.name
-                    function_args = function.arguments
-                    parsed = json.loads(function_args)
-                    with open(parsed["file_path"], "r") as file:
-                        content = file.read()
-                        print(content)
-            else:
-                print(message.content)
+    messages: List[ChatCompletionMessageParam] = [user_message, { "role": "user", "content": "Summarize the README for me." }]
+
+    read_tool: ChatCompletionFunctionToolParam = {
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description": "Read and return the contents of a file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path to the file to read",
+                    }
+                },
+                "required": ["file_path"],
+            },
+        },
+    }
+
+    tools: List[ChatCompletionToolUnionParam] = [read_tool]
+    
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages,
+            tools=tools,
+        )
+        
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+        messages.append(chat.choices[0].message)
+        if chat.choices[0].message.content:
+            print(chat.choices[0].message.content)
+
+        for tc in chat.choices[0].message.tool_calls or []:
+            args = json.loads(tc.function.arguments)
+            if tc.function.name == "Read":
+                with open(args["file_path"]) as f:
+                    content = f.read()
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": chat.choices[0].message.tool_calls.id,
+                        "content": content
+                    })
+
+
 
 if __name__ == "__main__":
     main()
