@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 from typing import List
 
 from openai import OpenAI
@@ -70,7 +71,25 @@ def main():
         }
     }
 
-    tools: List[ChatCompletionToolUnionParam] = [read_tool, write_tool]
+    bash_tool = {
+        "type": "function",
+        "function": {
+            "name": "Bash",
+            "description": "Execute a shell command",
+            "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                        "type": "string",
+                        "description": "The command to execute"
+                    }
+                }
+            }
+        }
+    }
+
+    tools: List[ChatCompletionToolUnionParam] = [read_tool, write_tool, bash_tool]
     
     while True:
         chat = client.chat.completions.create(
@@ -104,7 +123,23 @@ def main():
                         "tool_call_id": tc.id,
                         "content": args["content"]
                     })
-        
+            if tc.function.name == "Bash":
+                cmd = args["command"]
+                result = subprocess.run(cmd, capture_output=True, text=True)
+                if result.returncode == 0:
+                    output = result.stdout.strip()
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": output
+                    })
+                else:
+                    error = result.stderr.strip()
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": error
+                    })
         if not chat.choices[0].message.tool_calls:
             print(chat.choices[0].message.content)
             break
