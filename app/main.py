@@ -82,9 +82,11 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         
-        messages.append(chat.choices[0].message)
+        message = chat.choices[0].message
 
-        for tc in chat.choices[0].message.tool_calls or []:
+        messages.append(message)
+
+        for tc in message.tool_calls or []:
             args = json.loads(tc.function.arguments)
             if tc.function.name == "Read":
                 with open(args["file_path"], "r") as f:
@@ -96,12 +98,13 @@ def main():
                     })
             if tc.function.name == "Write":
                 with open(args["file_path"], "w") as f:
-                    f.write(chat.choices[0].message.content)
+                    f.write(message.content)
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tc.id,
-                        "content": chat.choices[0].message.content
+                        "content": message.content
                     })
+        
         if not chat.choices[0].message.tool_calls:
             print(chat.choices[0].message.content)
             break
