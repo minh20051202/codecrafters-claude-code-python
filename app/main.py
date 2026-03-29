@@ -28,7 +28,7 @@ def main():
 
     user_message: ChatCompletionUserMessageParam = {"role": "user", "content": args.p}
 
-    messages: List[ChatCompletionMessageParam] = [user_message, { "role": "user", "content": "Summarize the README for me." }]
+    messages: List[ChatCompletionMessageParam] = [user_message]
 
     read_tool: ChatCompletionFunctionToolParam = {
         "type": "function",
@@ -68,7 +68,7 @@ def main():
                     content = f.read()
                     messages.append({
                         "role": "tool",
-                        "tool_call_id": chat.choices[0].message.tool_calls[0].id,
+                        "tool_call_id": tc.id,
                         "content": content
                     })
         if not chat.choices[0].message.tool_calls:
