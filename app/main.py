@@ -73,7 +73,8 @@ def main():
                         "tool_call_id": chat.choices[0].message.tool_calls[0].id,
                         "content": content
                     })
-
+        if not chat.choices[0].message.tool_calls:
+            break
 
 
 if __name__ == "__main__":
