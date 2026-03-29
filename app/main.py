@@ -57,8 +57,8 @@ def main():
                     with open(parsed["file_path"], "r") as file:
                         content = file.read()
                         print(content)
-        else:
-            print(message.content)
+            else:
+                print(message.content)
 
 if __name__ == "__main__":
     main()
