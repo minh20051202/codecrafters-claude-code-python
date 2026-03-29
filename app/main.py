@@ -48,7 +48,29 @@ def main():
         },
     }
 
-    tools: List[ChatCompletionToolUnionParam] = [read_tool]
+    write_tool: ChatCompletionFunctionToolParam = {
+        "type": "function",
+        "function": {
+            "name": "Write",
+            "description": "Write content to a file",
+            "parameters": {
+                "type": "object",
+                "required": ["file_path", "content"],
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path of the file to write to"
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "The content to write to the file"
+                    }
+                }
+            }   
+        }
+    }
+
+    tools: List[ChatCompletionToolUnionParam] = [read_tool, write_tool]
     
     while True:
         chat = client.chat.completions.create(
@@ -59,18 +81,22 @@ def main():
         
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
+        
         messages.append(chat.choices[0].message)
 
         for tc in chat.choices[0].message.tool_calls or []:
             args = json.loads(tc.function.arguments)
             if tc.function.name == "Read":
-                with open(args["file_path"]) as f:
+                with open(args["file_path"], "r") as f:
                     content = f.read()
                     messages.append({
                         "role": "tool",
                         "tool_call_id": tc.id,
                         "content": content
                     })
+            if tc.function.name == "Write":
+                with open(args["file_path", "w"]) as f:
+                    f.write(content)
         if not chat.choices[0].message.tool_calls:
             print(chat.choices[0].message.content)
             break
