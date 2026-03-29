@@ -97,6 +97,11 @@ def main():
             if tc.function.name == "Write":
                 with open(args["file_path", "w"]) as f:
                     f.write(content)
+                    messages.append({
+                        "role": "tool",
+                        "tool_call_id": tc.id,
+                        "content": content
+                    })
         if not chat.choices[0].message.tool_calls:
             print(chat.choices[0].message.content)
             break
