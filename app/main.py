@@ -70,7 +70,7 @@ def main():
                     content = f.read()
                     messages.append({
                         "role": "tool",
-                        "tool_call_id": chat.choices[0].message.tool_calls.id,
+                        "tool_call_id": chat.choices[0].message.tool_calls[0].id,
                         "content": content
                     })
 
