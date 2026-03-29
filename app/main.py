@@ -95,7 +95,7 @@ def main():
                         "content": content
                     })
             if tc.function.name == "Write":
-                with open(args["file_path", "w"]) as f:
+                with open(args["file_path"], "w") as f:
                     f.write(content)
                     messages.append({
                         "role": "tool",
