@@ -60,8 +60,6 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
             raise RuntimeError("no choices in response")
         messages.append(chat.choices[0].message)
-        if chat.choices[0].message.content:
-            print(chat.choices[0].message.content)
 
         for tc in chat.choices[0].message.tool_calls or []:
             args = json.loads(tc.function.arguments)
